@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+bin/
+obj/
+packages/
+
+# Build outputs
+dist/
+wwwroot/
+*.exe
+*.dll
+*.pdb
+
+# IDE files
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+
+# Environment files
+.env
+.env.local
+
+# Angular specific
+*.js.map
+*.css.map
+*.ngsummary.json
+*.ngfactory.ts
+
+# Runtime data
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

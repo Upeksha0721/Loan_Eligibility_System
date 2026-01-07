@@ -1,0 +1,151 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">💰 Loan Eligibility Calculator</h1>
+    <p class="page-subtitle">Calculate your loan EMI and check eligibility instantly</p>
+  </div>
+
+  <div class="card">
+    <form (ngSubmit)="onSubmit()" #loanForm="ngForm">
+      <div class="grid-2">
+        <!-- Loan Amount -->
+        <div class="form-group">
+          <label class="form-label">Loan Amount (₹)</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            [(ngModel)]="loanRequest.loanAmount" 
+            name="loanAmount"
+            placeholder="e.g., 500000"
+            required
+            min="1000"
+            max="100000000"
+          />
+        </div>
+
+        <!-- Interest Rate -->
+        <div class="form-group">
+          <label class="form-label">Annual Interest Rate (%)</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            [(ngModel)]="loanRequest.interestRate" 
+            name="interestRate"
+            placeholder="e.g., 8.5"
+            required
+            step="0.01"
+            min="0.01"
+            max="100"
+          />
+        </div>
+
+        <!-- Tenure -->
+        <div class="form-group">
+          <label class="form-label">Tenure (Months)</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            [(ngModel)]="loanRequest.tenureMonths" 
+            name="tenureMonths"
+            placeholder="e.g., 60"
+            required
+            min="1"
+            max="360"
+          />
+          <small class="text-light">
+            {{ getTenureInYears() > 0 ? getTenureInYears() + ' years' : '' }}
+            {{ getRemainingMonths() > 0 ? getRemainingMonths() + ' months' : '' }}
+          </small>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="form-group">
+          <label class="form-label">Monthly Income (₹)</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            [(ngModel)]="loanRequest.monthlyIncome" 
+            name="monthlyIncome"
+            placeholder="e.g., 50000"
+            required
+            min="1"
+          />
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Buttons -->
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading || !loanForm.valid">
+          <span *ngIf="!isLoading">Calculate Eligibility</span>
+          <span *ngIf="isLoading">Calculating...</span>
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="reset()">
+          Reset
+        </button>
+      </div>
+    </form>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="spinner"></div>
+
+    <!-- Results Section -->
+    <div *ngIf="loanResponse && !isLoading" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border-color);">
+      <h2 style="color: var(--primary-blue); margin-bottom: 1.5rem; font-size: 1.5rem;">
+        📊 Loan Eligibility Results
+      </h2>
+
+      <div class="grid-2">
+        <!-- EMI Card -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+          <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Monthly EMI</div>
+          <div style="font-size: 2rem; font-weight: 700;">₹{{ loanResponse.emi | number:'1.2-2' }}</div>
+        </div>
+
+        <!-- EMI Ratio Card -->
+        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+          <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">EMI to Income Ratio</div>
+          <div style="font-size: 2rem; font-weight: 700;">{{ loanResponse.emiToIncomeRatio | number:'1.2-2' }}%</div>
+        </div>
+      </div>
+
+      <!-- Status and Risk -->
+      <div style="margin-top: 1.5rem; padding: 1.5rem; background: var(--bg-light); border-radius: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Eligibility Status</div>
+            <span 
+              [class.badge-success]="loanResponse.eligibilityStatus === 'Eligible'"
+              [class.badge-error]="loanResponse.eligibilityStatus === 'Not Eligible'"
+              class="badge">
+              {{ loanResponse.eligibilityStatus }}
+            </span>
+          </div>
+          <div>
+            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Risk Level</div>
+            <span 
+              [class.badge-success]="loanResponse.riskLevel === 'Low Risk'"
+              [class.badge-warning]="loanResponse.riskLevel === 'Medium Risk'"
+              [class.badge-error]="loanResponse.riskLevel === 'High Risk'"
+              class="badge">
+              {{ loanResponse.riskLevel }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid var(--primary-blue);">
+          {{ loanResponse.message }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

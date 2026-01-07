@@ -1,0 +1,93 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">👥 Customer Management</h1>
+    <p class="page-subtitle">View and manage all customers</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="spinner"></div>
+
+  <!-- Customers Table -->
+  <div *ngIf="!isLoading && customers.length > 0" class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h2 style="color: var(--primary-blue); font-size: 1.3rem; margin: 0;">Customer List</h2>
+      <button class="btn btn-primary" (click)="loadCustomers()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        Refresh
+      </button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Monthly Income</th>
+            <th>Created Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let customer of customers">
+            <td>{{ customer.customerId }}</td>
+            <td>
+              <strong>{{ customer.firstName }} {{ customer.lastName }}</strong>
+            </td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.phone }}</td>
+            <td>
+              <strong style="color: var(--primary-blue);">
+                {{ formatCurrency(customer.monthlyIncome) }}
+              </strong>
+            </td>
+            <td>{{ formatDate(customer.createdDate) }}</td>
+            <td>
+              <button 
+                class="btn btn-secondary" 
+                style="padding: 0.5rem 1rem; font-size: 0.85rem;"
+                (click)="deleteCustomer(customer.customerId!)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-light); border-radius: 8px; text-align: center;">
+      <strong style="color: var(--primary-blue);">Total Customers: {{ customers.length }}</strong>
+    </div>
+  </div>
+
+  <!-- No Customers Message -->
+  <div *ngIf="!isLoading && customers.length === 0" class="card text-center">
+    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1rem;">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="8.5" cy="7" r="4"></circle>
+      <polyline points="17 11 19 13 23 9"></polyline>
+    </svg>
+    <h3 style="color: var(--text-secondary); margin-bottom: 1rem;">No Customers Found</h3>
+    <p style="color: var(--text-light); margin-bottom: 1.5rem;">Start by adding your first customer</p>
+    <button class="btn btn-primary" (click)="loadCustomers()">Refresh</button>
+  </div>
+</div>

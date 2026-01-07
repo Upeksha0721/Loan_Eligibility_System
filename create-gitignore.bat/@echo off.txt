@@ -1,0 +1,40 @@
+@echo off
+(
+echo # Dependencies
+echo node_modules/
+echo bin/
+echo obj/
+echo packages/
+echo.
+echo # Build outputs
+echo dist/
+echo wwwroot/
+echo *.exe
+echo *.dll
+echo *.pdb
+echo.
+echo # IDE files
+echo .vs/
+echo .vscode/
+echo *.suo
+echo *.user
+echo *.userosscache
+echo.
+echo # Environment files
+echo .env
+echo .env.local
+echo.
+echo # Angular specific
+echo *.js.map
+echo *.css.map
+echo *.ngsummary.json
+echo *.ngfactory.ts
+echo.
+echo # Runtime data
+echo logs/
+echo npm-debug.log*
+echo yarn-debug.log*
+echo yarn-error.log*
+) > .gitignore
+echo .gitignore file created successfully!
+pause
